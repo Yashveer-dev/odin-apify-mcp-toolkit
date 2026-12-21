@@ -1,0 +1,72 @@
+{
+  "name": "Daily Android + iOS App Release Crash Radar to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "30 7 * * *" }]
+        }
+      },
+      "name": "Every Morning 07:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/yashveerrshuklaa~google-play-reviews-crash-radar/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "Authorization", "value": "Bearer {{$env.APIFY_TOKEN}}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"apps\":[\"com.whatsapp\"],\"countries\":[\"us\",\"in\"],\"sortBy\":\"newest\",\"maxReviewsPerApp\":50}"
+      },
+      "name": "Google Play Crash Radar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/yashveerrshuklaa~apple-app-store-reviews-crash-radar/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "Authorization", "value": "Bearer {{$env.APIFY_TOKEN}}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"apps\":[\"310633997\"],\"countries\":[\"us\",\"gb\"],\"sortBy\":\"mostrecent\",\"maxReviewsPerApp\":50}"
+      },
+      "name": "Apple App Store Crash Radar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 400]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [{ "value1": "={{$json.hasCrashOrBugSignal}}", "value2": true }]
+        }
+      },
+      "name": "Only Crash / Regression Signals",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Every Morning 07:30": {
+      "main": [[{ "node": "Google Play Crash Radar", "type": "main", "index": 0 }, { "node": "Apple App Store Crash Radar", "type": "main", "index": 0 }]]
+    },
+    "Google Play Crash Radar": {
+      "main": [[{ "node": "Only Crash / Regression Signals", "type": "main", "index": 0 }]]
+    },
+    "Apple App Store Crash Radar": {
+      "main": [[{ "node": "Only Crash / Regression Signals", "type": "main", "index": 0 }]]
+    }
+  }
+}

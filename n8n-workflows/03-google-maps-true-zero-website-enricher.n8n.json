@@ -1,0 +1,34 @@
+{
+  "name": "Google Maps True Zero-Website Verifier & Tech Enricher",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/yashveerrshuklaa~true-zero-website-verifier/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "Authorization", "value": "Bearer {{$env.APIFY_TOKEN}}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"enrichTechAndContacts\":true,\"leads\":[{\"name\":\"Shopify\",\"city\":\"Ottawa\",\"country\":\"CA\",\"website\":\"https://www.shopify.com\"},{\"name\":\"Al Dosur Custom Carpentry Workshop\",\"city\":\"Sharjah\",\"country\":\"UAE\",\"email\":\"aldosurc@gmail.com\"}]}"
+      },
+      "name": "Verify & Enrich Business Leads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Verify & Enrich Business Leads", "type": "main", "index": 0 }]]
+    }
+  }
+}

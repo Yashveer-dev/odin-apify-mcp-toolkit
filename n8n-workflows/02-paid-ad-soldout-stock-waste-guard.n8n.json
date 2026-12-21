@@ -1,0 +1,52 @@
+{
+  "name": "Paid Ad Sold-Out Variant & Pixel Waste Guard",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 2 }]
+        }
+      },
+      "name": "Every 2 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/yashveerrshuklaa~ad-destination-stock-pixel-auditor/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "Authorization", "value": "Bearer {{$env.APIFY_TOKEN}}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"urls\":[\"https://www.allbirds.com\",\"https://colourpop.com\"],\"inspectShopifyProductJson\":true}"
+      },
+      "name": "Audit Ad Landing Pages",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [{ "value1": "={{$json.adWasteRiskScore}}", "operation": "largerEqual", "value2": 45 }]
+        }
+      },
+      "name": "High Ad-Spend Waste Risk (>=45)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Every 2 Hours": {
+      "main": [[{ "node": "Audit Ad Landing Pages", "type": "main", "index": 0 }]]
+    },
+    "Audit Ad Landing Pages": {
+      "main": [[{ "node": "High Ad-Spend Waste Risk (>=45)", "type": "main", "index": 0 }]]
+    }
+  }
+}
