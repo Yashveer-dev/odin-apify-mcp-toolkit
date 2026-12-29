@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "name": "io.github.Yashveer-dev/odin-apify-mcp-toolkit",
+  "description": "5 zero-browser MCP tools for Shopify stock/price feeds, ad pixel & sold-out SKU audits, true zero-website lead verification, and Android/iOS crash radar.",
+  "repository": {
+    "url": "https://github.com/Yashveer-dev/odin-apify-mcp-toolkit",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=yashveerrshuklaa/true-zero-website-verifier,yashveerrshuklaa/ad-destination-stock-pixel-auditor,yashveerrshuklaa/shopify-competitor-catalog-stock-price-scraper,yashveerrshuklaa/google-play-reviews-crash-radar,yashveerrshuklaa/apple-app-store-reviews-crash-radar",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <APIFY_TOKEN>",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
